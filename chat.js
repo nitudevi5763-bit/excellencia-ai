@@ -1,7 +1,7 @@
 const EMAILJS = {
-  SERVICE_ID: 'PASTE_SERVICE_ID',
-  TEMPLATE_ID: 'PASTE_TEMPLATE_ID',
-  PUBLIC_KEY: 'PASTE_PUBLIC_KEY',
+  SERVICE_ID: 'service_xmzpo7h',
+  TEMPLATE_ID: 'template_sfnrvvr',
+  PUBLIC_KEY: 'J09sX-M5eqwPj4Qik',
 };
 const TO_EMAIL = 'sohaildhorajiwala31@gmail.com';
 const BUSINESS_NAME = 'Excellent Avon Group Tuitions';
