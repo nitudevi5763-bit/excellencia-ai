@@ -1,11 +1,10 @@
 const EMAILJS = {
-  SERVICE_ID: 'service_xmzpo7h',
-  TEMPLATE_ID: 'template_sfnrvvr',
+  SERVICE_ID: 'service_xmzpo7h ',
+  TEMPLATE_ID: 'template_sfnrvvr ',
   PUBLIC_KEY: 'J09sX-M5eqwPj4Qik',
 };
 const TO_EMAIL = 'sohaildhorajiwala31@gmail.com';
 const BUSINESS_NAME = 'Excellent Avon Group Tuitions';
-const AURENN_SYNC_CONFIG = { ENABLED: true, ENDPOINT: '/api/lead-sync' };
 const TIMEOUT_MS = 25000;
 
 const $ = (id) => document.getElementById(id);
@@ -25,35 +24,43 @@ function addMessage(text, who) {
   messages.scrollTop = messages.scrollHeight;
 }
 
-function syncLeadToAurenn(l, text) {
-  if (!AURENN_SYNC_CONFIG.ENABLED) return;
-  fetch(AURENN_SYNC_CONFIG.ENDPOINT, {
-    method: 'POST',
-    keepalive: true,
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ name: l.name, phone: l.phone, service: l.standard || undefined, message: text }),
-  }).then((r) => { if (!r.ok) console.warn('[Aurenn] sync status', r.status); })
-    .catch((e) => console.warn('[Aurenn] sync failed', e));
+function showSuccess() {
+  const card = document.createElement('div');
+  card.className = 'success';
+  const title = document.createElement('b');
+  title.textContent = '✅ आपकी अपॉइंटमेंट रिक्वेस्ट मिल गई!';
+  const note = document.createElement('span');
+  note.textContent = `धन्यवाद ${lead.name} जी। हमारी टीम जल्द ही ${lead.phone} पर संपर्क करेगी।`;
+  card.append(title, note);
+  messages.appendChild(card);
+  messages.scrollTop = messages.scrollHeight;
 }
 
-function sendLead() {
+const isComplete = (l) => l.name && l.phone && l.email && l.standard && l.board;
+
+async function sendLead() {
   if (sent || !lead) return;
   sent = true;
   clearTimeout(timer);
   const said = history.filter((m) => m.role === 'user').map((m) => m.text).join(' | ').slice(-900);
-  const summary = `School: ${lead.school || 'Not provided'}\nStandard/Board: ${lead.standard || 'Not provided'}\nPreferred time (Principal): ${lead.time || 'Not provided'}\nVisitor said: ${said}`;
-  syncLeadToAurenn(lead, summary);
-  if (!window.emailjs || EMAILJS.PUBLIC_KEY.startsWith('PASTE_')) return console.warn('EmailJS not configured');
-  emailjs.send(EMAILJS.SERVICE_ID, EMAILJS.TEMPLATE_ID, {
-    to_email: TO_EMAIL,
-    visitor_name: lead.name,
-    business_name: BUSINESS_NAME,
-    visitor_email: 'Not provided',
-    visitor_phone: lead.phone,
-    visitor_message: summary,
-    captured_at: new Date().toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }),
-    source: 'Excellencia - ' + BUSINESS_NAME,
-  }, { publicKey: EMAILJS.PUBLIC_KEY }).catch((e) => console.warn('EmailJS failed', e));
+  try {
+    if (!window.emailjs || EMAILJS.PUBLIC_KEY.startsWith('PASTE_')) throw new Error('EmailJS not configured');
+    await emailjs.send(EMAILJS.SERVICE_ID, EMAILJS.TEMPLATE_ID, {
+      to_email: TO_EMAIL,
+      visitor_name: lead.name,
+      business_name: BUSINESS_NAME,
+      visitor_email: lead.email || 'Not provided',
+      visitor_phone: lead.phone,
+      visitor_message: `Class: ${lead.standard || 'Not provided'}\nBoard: ${lead.board || 'Not provided'}\nVisitor said: ${said}`,
+      captured_at: new Date().toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }),
+      source: 'Excellencia - ' + BUSINESS_NAME,
+    }, { publicKey: EMAILJS.PUBLIC_KEY });
+    if (isComplete(lead)) showSuccess();
+  } catch (e) {
+    sent = false;
+    console.warn('EmailJS failed', e);
+    addMessage('आपकी जानकारी भेजने में समस्या हुई। कृपया **98332 78109** पर कॉल या WhatsApp करें।', 'bot');
+  }
 }
 
 // Send at once when every detail is in; otherwise wait 3 minutes (name + phone are enough).
@@ -61,8 +68,8 @@ function handleLead(l) {
   if (l && l.name && l.phone) lead = l;
   if (sent || !lead) return;
   clearTimeout(timer);
-  if (lead.school && lead.standard && lead.time) sendLead();
-  else timer = setTimeout(sendLead, 180000);
+  if (isComplete(lead)) return sendLead();
+  timer = setTimeout(sendLead, 180000);
 }
 window.addEventListener('pagehide', sendLead);
 
@@ -70,6 +77,7 @@ async function ask(text) {
   text = text.trim();
   if (!text || busy) return;
   busy = true; send.disabled = true; typing.hidden = false; input.value = '';
+  setTimeout(() => { messages.scrollTop = messages.scrollHeight; }, 0);
   clearTimeout(timer);
   addMessage(text, 'user');
   history.push({ role: 'user', text });
