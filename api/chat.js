@@ -78,6 +78,16 @@ export default async function handler(req, res) {
     const raw = String(lead.phone || '').replace(/[०-९]/g, (d) => '०१२३४५६७८९'.indexOf(d)).replace(/\D/g, '');
     const digits = /^(91|0)?[6-9]\d{9}$/.test(raw) ? raw.slice(-10) : '';
     lead.phone = /^[6-9]\d{9}$/.test(digits) && digits !== '9833278109' ? digits : '';
+    // The model sometimes leaves fields blank, so fill them from what the visitor typed.
+    const typed = history.filter((m) => m.role !== 'model').map((m) => String(m.text));
+    if (!lead.phone) {
+      const found = typed.map((t) => t.replace(/[\s+-]/g, '')).reverse().find((t) => /^(91|0)?[6-9]\d{9}$/.test(t));
+      if (found) lead.phone = found.slice(-10);
+    }
+    const board = `${lead.board || ''} ${lead.standard || ''} ${typed[typed.length - 1]}`.match(/\b(igcse|icse|cbse)\b/i);
+    if (board) lead.board = board[1].toUpperCase();
+    // Email is asked before class, so once class is known a blank email means it was skipped.
+    if (lead.standard && !lead.email) lead.email = 'Not provided';
     return res.status(200).json({ reply: out.reply, lead });
   } catch (err) {
     console.error('[chat]', err);
