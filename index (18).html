@@ -1,0 +1,104 @@
+<!doctype html>
+<!-- chat.js IDs: messages, typing, quick (buttons with data-q), form, input, send -->
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Excellencia | Excellent Avon Group Tuitions</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%23f4c35a%22/%3E%3Cpath%20fill%3D%22%235a1427%22%20d%3D%22M32%209%209%2019l23%2010%2023-10z%22/%3E%3Cpath%20fill%3D%22%235a1427%22%20d%3D%22M20%2027v8c7%205%2017%205%2024%200v-8l-12%205z%22/%3E%3Cpath%20stroke%3D%22%235a1427%22%20stroke-width%3D%222.5%22%20fill%3D%22none%22%20d%3D%22M53%2020v13%22/%3E%3Cpath%20fill%3D%22%23fbf8f1%22%20stroke%3D%22%235a1427%22%20stroke-width%3D%222.5%22%20stroke-linejoin%3D%22round%22%20d%3D%22M31%2043c-6-5-15-5-21-2v13c6-3%2015-3%2021%202zm2%200c6-5%2015-5%2021-2v13c-6-3-15-3-21%202z%22/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Mukta:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1f060c;--royal:#7a1f35;--gold:#f4c35a;--ivory:#fbf8f1;--glass:#ffffff14;--edge:#ffffff26}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:Mukta,system-ui,sans-serif;color:#fff;display:flex;justify-content:center;align-items:center;overflow:hidden;background:radial-gradient(circle at 15% 10%,#9f2b45,transparent 45%),radial-gradient(circle at 90% 90%,#8a5a12,transparent 40%),var(--ink)}
+.app{position:relative;display:grid;grid-template-rows:auto auto 1fr auto auto auto;grid-template-columns:minmax(0,1fr);width:100%;max-width:780px;height:100%;max-height:920px;overflow:hidden;background:linear-gradient(160deg,#4a1020ee,#1f060cf5);border:1px solid var(--edge);box-shadow:0 30px 80px #0008}
+@media(min-width:820px){.app{height:94%;border-radius:28px}}
+header{display:flex;gap:12px;align-items:center;padding:12px 16px;background:var(--glass);border-bottom:1px solid var(--edge);backdrop-filter:blur(14px)}
+.logo{width:48px;height:48px;flex:none;border-radius:15px;display:grid;place-items:center;font:700 26px "Playfair Display",serif;color:var(--ink);background:linear-gradient(135deg,#ffe4a3,var(--gold),#c58a1c);box-shadow:0 8px 20px #f4c35a55;animation:flip 7s ease-in-out infinite}
+@keyframes flip{0%,75%{transform:perspective(300px) rotateY(0)}100%{transform:perspective(300px) rotateY(360deg)}}
+.who{flex:1;min-width:0}
+h1{font:700 20px "Playfair Display",serif;line-height:1.2}
+.who small{display:block;font-size:13px;color:#f1d9d3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.who small b{color:#4ade80}
+.ic{width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;border:1px solid var(--edge);background:var(--glass);color:#fff;text-decoration:none;font-weight:700;font-size:13px}
+.ic.wa{background:#1faa59}
+.hero{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 24px;overflow:hidden}
+.hero h2{font:700 clamp(19px,4.6vw,28px)/1.35 "Playfair Display",serif}
+.hero h2 span{color:var(--gold)}
+.hero p{font-size:14px;color:#f1d9d3;margin-top:6px}
+.scene{width:110px;height:110px;flex:none;perspective:600px;display:grid;place-items:center}
+.cube{position:relative;width:70px;height:70px;transform-style:preserve-3d;animation:spin 14s linear infinite}
+.cube i{position:absolute;inset:0;display:grid;place-items:center;font:700 17px Mukta,sans-serif;font-style:normal;border:1px solid var(--gold);background:linear-gradient(135deg,#7a1f35dd,#f4c35a55);border-radius:8px}
+.cube i:nth-child(1){transform:translateZ(35px)}
+.cube i:nth-child(2){transform:rotateY(180deg) translateZ(35px)}
+.cube i:nth-child(3){transform:rotateY(90deg) translateZ(35px)}
+.cube i:nth-child(4){transform:rotateY(-90deg) translateZ(35px)}
+.cube i:nth-child(5){transform:rotateX(90deg) translateZ(35px)}
+.cube i:nth-child(6){transform:rotateX(-90deg) translateZ(35px)}
+@keyframes spin{from{transform:rotateX(-20deg) rotateY(0)}to{transform:rotateX(-20deg) rotateY(360deg)}}
+.app:has(.msg.user) .hero{display:none}
+@media(max-height:640px){.hero{display:none}}
+#messages{grid-row:3;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+.msg{max-width:84%;padding:11px 16px;border-radius:18px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;animation:in .45s cubic-bezier(.2,.8,.2,1);transform-origin:bottom left}
+.bot{align-self:flex-start;background:var(--ivory);color:#2d1419;border-bottom-left-radius:5px;box-shadow:0 10px 24px #0005}
+.bot strong{color:var(--royal)}
+.user{align-self:flex-end;background:linear-gradient(135deg,#ffdc8a,var(--gold));color:var(--ink);font-weight:500;border-bottom-right-radius:5px;transform-origin:bottom right}
+@keyframes in{from{opacity:0;transform:perspective(600px) rotateX(-35deg) translateY(14px) scale(.96)}}
+#typing{padding:0 22px 6px;display:flex;gap:6px}
+#typing[hidden]{display:none}
+#typing i{width:9px;height:9px;border-radius:50%;background:var(--gold);animation:dot 1s infinite}
+#typing i:nth-child(2){animation-delay:.15s}
+#typing i:nth-child(3){animation-delay:.3s}
+@keyframes dot{40%{transform:translateY(-6px)}}
+#quick{display:flex;gap:8px;overflow-x:auto;padding:8px 16px;scrollbar-width:none}
+#quick button{flex:none;min-height:44px;padding:0 16px;border:1px solid var(--edge);border-radius:14px;background:var(--glass);color:#fff;font:500 14px Mukta,sans-serif;cursor:pointer;box-shadow:0 4px 0 #0006;transition:transform .15s,box-shadow .15s,border-color .15s}
+#quick button:hover{border-color:var(--gold);transform:translateY(-2px);box-shadow:0 6px 0 #0006}
+#quick button:active{transform:translateY(3px);box-shadow:0 1px 0 #0006}
+#form{display:flex;gap:8px;padding:8px 16px 10px}
+#input{flex:1;min-width:0;min-height:50px;padding:0 18px;border:1px solid var(--edge);border-radius:16px;background:var(--glass);color:#fff;font:16px Mukta,sans-serif;outline:0}
+#input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #f4c35a33}
+#input::placeholder{color:#cfaaa6}
+#send{min-height:50px;padding:0 22px;border:0;border-radius:16px;background:linear-gradient(135deg,#ffdc8a,#e0a52f);color:var(--ink);font:700 16px Mukta,sans-serif;cursor:pointer;box-shadow:0 8px 20px #f4c35a44}
+#send:disabled{opacity:.5}
+details{padding:6px 18px 10px;font-size:14px;border-top:1px solid var(--edge);max-height:32vh;overflow:auto;color:#f7e6e0}
+summary{cursor:pointer;font-weight:700;color:var(--gold);min-height:30px}
+details p{margin-top:6px}
+details a{color:#fff}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="app">
+<header>
+<div class="logo"><svg viewBox="0 0 64 64" width="40" height="40" role="img" aria-label="Excellent Tuitions logo"><path fill="#5a1427" d="M32 9 9 19l23 10 23-10z"/><path fill="#5a1427" d="M20 27v8c7 5 17 5 24 0v-8l-12 5z"/><path stroke="#5a1427" stroke-width="2.5" fill="none" d="M53 20v13"/><path fill="#fbf8f1" stroke="#5a1427" stroke-width="2.5" stroke-linejoin="round" d="M31 43c-6-5-15-5-21-2v13c6-3 15-3 21 2zm2 0c6-5 15-5 21-2v13c-6-3-15-3-21 2z"/></svg></div>
+<div class="who"><h1>Excellencia</h1><small><b>●</b> Online · कार्यालय 10 AM – 5 PM</small></div>
+<a class="ic" href="tel:+919833278109" aria-label="कॉल करें">Call</a>
+<a class="ic wa" href="https://wa.me/919833278109" target="_blank" rel="noopener" aria-label="WhatsApp">WA</a>
+</header>
+<section class="hero">
+<div><h2>Excellent Guidance.<br><span>Excellent Results.</span></h2><p>ICSE · CBSE · IGCSE, 9वीं–10वीं · हर बैच में अधिकतम 12 छात्र</p></div>
+<div class="scene" aria-hidden="true"><div class="cube"><i>ICSE</i><i>CBSE</i><i>IGCSE</i><i>9 · 10</i><i>A+</i><i>E</i></div></div>
+</section>
+<div id="messages" aria-live="polite"></div>
+<div>
+<div id="typing" hidden><i></i><i></i><i></i></div>
+<div id="quick">
+<button data-q="मुझे प्रिंसिपल से बात करने के लिए अपॉइंटमेंट चाहिए">📅 अपॉइंटमेंट</button>
+<button data-q="ICSE 9वीं/10वीं कक्षाओं के बारे में बताइए">ICSE 9/10</button>
+<button data-q="CBSE 9वीं/10वीं कक्षाओं के बारे में बताइए">CBSE 9/10</button>
+<button data-q="IGCSE 9वीं/10वीं कक्षाओं के बारे में बताइए">IGCSE 9/10</button>
+<button data-q="फीस कितनी है?">फीस</button>
+<button data-q="Please continue in English.">English</button>
+</div>
+</div>
+<form id="form"><input id="input" autocomplete="off" maxlength="500" placeholder="अपना प्रश्न लिखिए…" aria-label="अपना प्रश्न"><button id="send">भेजें</button></form>
+<details><summary>संपर्क एवं पते</summary>
+<p>फ़ोन / WhatsApp: <a href="tel:+919833278109">98332 78109</a><br>ईमेल: <a href="mailto:sohaildhorajiwala31@gmail.com">sohaildhorajiwala31@gmail.com</a></p>
+<p>1) Ozone Mall, 4th Floor, Belasis Road, Mumbai 8<br>2) 4 Best Bldg, Morland Road, Mumbai 8<br>3) Laxmi Residency, Byculla (W)<br>4) Near Mazgaon Court, Mazgaon</p>
+</details>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4.4.1/dist/email.min.js"></script>
+<script src="chat.js"></script>
+</body>
+</html>
