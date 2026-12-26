@@ -1,6 +1,6 @@
 const EMAILJS = {
-  SERVICE_ID: 'service_xmzpo7h ',
-  TEMPLATE_ID: 'template_sfnrvvr ',
+  SERVICE_ID: 'service_58pe8xm',
+  TEMPLATE_ID: 'template_sfnrvvr',
   PUBLIC_KEY: 'J09sX-M5eqwPj4Qik',
 };
 const TO_EMAIL = 'sohaildhorajiwala31@gmail.com';
