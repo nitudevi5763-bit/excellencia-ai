@@ -1,4 +1,5 @@
-const MODEL_NAME = 'gemini-3.1-flash-lite';
+const MODELS = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite']; // second is the backup
+const TIMEOUTS = [10000, 12000]; // stays inside the browser's 25s limit
 
 const SYSTEM_PROMPT = `You are Excellencia, the AI receptionist for Excellent Avon Group Tuitions, a coaching institute in Mumbai, Maharashtra. Owner / Principal: Sohail Dhorajiwala.
 
@@ -47,18 +48,17 @@ export default async function handler(req, res) {
     systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
     contents: history.map((m) => ({ role: m.role === 'model' ? 'model' : 'user', parts: [{ text: String(m.text).slice(0, 1000) }] })),
     generationConfig: {
-      temperature: 0.4, topP: 0.9, topK: 32,
       maxOutputTokens: 700,
       thinkingConfig: { thinkingLevel: 'minimal' },
       responseMimeType: 'application/json',
       responseSchema: SCHEMA,
     },
   });
-  async function callGemini() {
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL_NAME}:generateContent`, {
+  async function callGemini(model, ms) {
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY },
-      signal: AbortSignal.timeout(11000),
+      signal: AbortSignal.timeout(ms),
       body,
     });
     if (!r.ok) throw new Error(`Gemini ${r.status}: ${await r.text()}`);
@@ -68,11 +68,10 @@ export default async function handler(req, res) {
   try {
     let out;
     try {
-      out = await callGemini();
+      out = await callGemini(MODELS[0], TIMEOUTS[0]);
     } catch (first) {
-      console.warn('[chat] retrying:', first.message);
-      await new Promise((ok) => setTimeout(ok, 1500));
-      out = await callGemini();
+      console.warn(`[chat] ${MODELS[0]} failed, using backup:`, first.message);
+      out = await callGemini(MODELS[1], TIMEOUTS[1]);
     }
     const lead = out.lead || {};
     // Accept Hindi digits, keep the last 10 digits, reject invalid numbers.
