@@ -45,9 +45,12 @@ h1{font:700 20px "Playfair Display",serif;line-height:1.2}
 .bot strong{color:var(--royal)}
 .user{align-self:flex-end;background:linear-gradient(135deg,#ffdc8a,var(--gold));color:var(--ink);font-weight:500;border-bottom-right-radius:5px;transform-origin:bottom right}
 @keyframes in{from{opacity:0;transform:perspective(600px) rotateX(-35deg) translateY(14px) scale(.96)}}
-#typing{padding:0 22px 6px;display:flex;gap:6px}
+header{grid-row:1}.hero{grid-row:2}.bottom{grid-row:4}#form{grid-row:5}details{grid-row:6}
+#typing{display:flex;gap:6px;width:max-content;margin:0 16px 4px;padding:14px 18px;background:var(--ivory);border-radius:18px 18px 18px 5px}
+.success{align-self:stretch;padding:16px;border-radius:16px;background:linear-gradient(135deg,#15803d,#22a75a);box-shadow:0 10px 24px #0006;animation:in .5s}
+.success b{display:block;font-size:18px}
 #typing[hidden]{display:none}
-#typing i{width:9px;height:9px;border-radius:50%;background:var(--gold);animation:dot 1s infinite}
+#typing i{width:9px;height:9px;border-radius:50%;background:#7a1f35;animation:dot 1s infinite}
 #typing i:nth-child(2){animation-delay:.15s}
 #typing i:nth-child(3){animation-delay:.3s}
 @keyframes dot{40%{transform:translateY(-6px)}}
@@ -81,7 +84,7 @@ details a{color:#fff}
 <div class="scene" aria-hidden="true"><div class="cube"><i>ICSE</i><i>CBSE</i><i>IGCSE</i><i>9 · 10</i><i>A+</i><i>E</i></div></div>
 </section>
 <div id="messages" aria-live="polite"></div>
-<div>
+<div class="bottom">
 <div id="typing" hidden><i></i><i></i><i></i></div>
 <div id="quick">
 <button data-q="मुझे प्रिंसिपल से बात करने के लिए अपॉइंटमेंट चाहिए">📅 अपॉइंटमेंट</button>
